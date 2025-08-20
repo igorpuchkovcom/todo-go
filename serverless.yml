@@ -1,0 +1,65 @@
+service: todo-go
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: go1.x
+  region: us-east-1
+  environment:
+    DocumentDBHost: ${env:DocumentDBHost}
+    DatabaseName: ${env:DatabaseName}
+
+functions:
+  get:
+    handler: bin/get
+    events:
+      - http:
+          path: tasks/get
+          method: get
+          authorizer:
+            type: CUSTOM
+            authorizerId: ${self:custom.authorizerId}
+  create:
+    handler: bin/create
+    events:
+      - http:
+          path: tasks/create
+          method: post
+          authorizer:
+            type: CUSTOM
+            authorizerId: ${self:custom.authorizerId}
+  update:
+    handler: bin/update
+    events:
+      - http:
+          path: tasks/update/{id}
+          method: put
+          request:
+            parameters:
+              paths:
+                id: true
+          authorizer:
+            type: CUSTOM
+            authorizerId: ${self:custom.authorizerId}
+  delete:
+    handler: bin/delete
+    events:
+      - http:
+          path: tasks/delete/{id}
+          method: delete
+          request:
+            parameters:
+              paths:
+                id: true
+          authorizer:
+            type: CUSTOM
+            authorizerId: ${self:custom.authorizerId}
+
+custom:
+  authorizerId: ${env:ApiGatewayAuthorizerId}
+
+package:
+  patterns:
+    - '!**/*'
+    - ./bin/**
